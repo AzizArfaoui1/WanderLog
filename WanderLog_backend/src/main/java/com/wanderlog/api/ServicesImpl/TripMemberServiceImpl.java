@@ -10,6 +10,7 @@ import com.wanderlog.api.Repositories.UserRepository;
 import com.wanderlog.api.Services.TripMemberService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 @Service
 @Transactional
@@ -25,6 +26,12 @@ public class TripMemberServiceImpl implements TripMemberService {
         this.tripRepository = tripRepository;
         this.userRepository = userRepository;
     }
+
+    @Override public List<TripMember> retrieveAllTripMembers() { return tripMemberRepository.findAll(); }
+    @Override public TripMember retrieveTripMember(Long id) { return tripMemberRepository.findById(id).orElse(null); }
+    @Override public TripMember addTripMember(TripMember tripMember) { return tripMemberRepository.save(tripMember); }
+    @Override public void removeTripMember(Long id) { tripMemberRepository.deleteById(id); }
+    @Override public TripMember modifyTripMember(TripMember tripMember) { return tripMemberRepository.save(tripMember); }
 
     @Override
     public TripMember affecterUtilisateurAuTrip(Long idTrip, Long idUser, TripRole role) {

@@ -9,6 +9,7 @@ import com.wanderlog.api.Repositories.TripStopRepository;
 import com.wanderlog.api.Services.TripStopService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 @Service
 @Transactional
@@ -24,6 +25,12 @@ public class TripStopServiceImpl implements TripStopService {
         this.tripRepository = tripRepository;
         this.placeRepository = placeRepository;
     }
+
+    @Override public List<TripStop> retrieveAllTripStops() { return tripStopRepository.findAll(); }
+    @Override public TripStop retrieveTripStop(Long id) { return tripStopRepository.findById(id).orElse(null); }
+    @Override public TripStop addTripStop(TripStop tripStop) { return tripStopRepository.save(tripStop); }
+    @Override public void removeTripStop(Long id) { tripStopRepository.deleteById(id); }
+    @Override public TripStop modifyTripStop(TripStop tripStop) { return tripStopRepository.save(tripStop); }
 
     @Override
     public TripStop affecterTripStopAUnTrip(Long idTripStop, Long idTrip) {
