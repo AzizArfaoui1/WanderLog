@@ -1,4 +1,4 @@
-package com.wanderlog.api.DTO;
+package com.wanderlog.api.DTO.Response;
 
 import com.wanderlog.api.Enums.ModerationStatus;
 import com.wanderlog.api.Enums.TimeSource;
@@ -15,7 +15,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class VisitDto {
+public class VisitResponseDTO {
     private Long id;
     private LocalDate visitedOn;
     private int timeSpentMinutes;

@@ -1,7 +1,8 @@
 package com.wanderlog.api.Mappers;
 
 import com.wanderlog.api.Domain.Place;
-import com.wanderlog.api.DTO.PlaceDto;
+import com.wanderlog.api.DTO.Request.PlaceRequestDTO;
+import com.wanderlog.api.DTO.Response.PlaceResponseDTO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -9,10 +10,10 @@ import org.mapstruct.Mapping;
 public interface PlaceMapper {
     @Mapping(target = "cityId", source = "city.id")
     @Mapping(target = "countryId", source = "country.id")
-    PlaceDto toDto(Place place);
+    PlaceResponseDTO toDto(Place place);
 
     @Mapping(target = "city", ignore = true)
     @Mapping(target = "country", ignore = true)
-    Place toEntity(PlaceDto dto);
+    Place toEntity(PlaceRequestDTO dto);
 }
 

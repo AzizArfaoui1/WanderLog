@@ -1,4 +1,4 @@
-package com.wanderlog.api.DTO;
+package com.wanderlog.api.DTO.Response;
 
 import com.wanderlog.api.Enums.TravelStyle;
 import java.time.LocalDateTime;
@@ -13,7 +13,7 @@ import java.util.Set;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserDto {
+public class UserResponseDTO {
     private Long id;
     private String username;
     private String email;
@@ -24,7 +24,7 @@ public class UserDto {
     private LocalDateTime deletedAt;
     private boolean emailVerified;
     private String locale;
-    private CountryDto homeCountry;
+    private CountryResponseDTO homeCountry;
     private boolean isPrivate;
     private Set<TravelStyle> travelStyles;
 }

@@ -1,16 +1,17 @@
 package com.wanderlog.api.Mappers;
 
 import com.wanderlog.api.Domain.Country;
-import com.wanderlog.api.DTO.CountryDto;
+import com.wanderlog.api.DTO.Request.CountryRequestDTO;
+import com.wanderlog.api.DTO.Response.CountryResponseDTO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface CountryMapper {
 
-    CountryDto toDto(Country country);
+    CountryResponseDTO toDto(Country country);
 
 
-    Country toEntity(CountryDto dto);
+    Country toEntity(CountryRequestDTO dto);
 }
 

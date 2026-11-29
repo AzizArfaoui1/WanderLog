@@ -1,4 +1,4 @@
-package com.wanderlog.api.DTO;
+package com.wanderlog.api.DTO.Request;
 
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -10,8 +10,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class VisitMediaDto {
-    private Long id;
+public class VisitMediaRequestDTO {
     private String storagePath;
     private String blurhash;
     private LocalDateTime takenAt;

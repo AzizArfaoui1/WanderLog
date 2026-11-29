@@ -1,6 +1,5 @@
-package com.wanderlog.api.DTO;
+package com.wanderlog.api.DTO.Request;
 
-import com.wanderlog.api.Enums.TripRole;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,10 +9,9 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class TripMemberDto {
-    private Long id;
-    private TripRole role;
-    private Long tripId;
+public class SavedPlaceRequestDTO {
+    private String note;
     private Long userId;
+    private Long placeId;
 }
 

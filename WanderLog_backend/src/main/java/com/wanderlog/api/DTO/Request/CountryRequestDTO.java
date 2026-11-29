@@ -1,5 +1,6 @@
-package com.wanderlog.api.DTO;
+package com.wanderlog.api.DTO.Request;
 
+import com.wanderlog.api.Enums.Continent;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -9,11 +10,9 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class CityDto {
-    private Long id;
+public class CountryRequestDTO {
+    private String iso2;
     private String name;
-    private Double latitude;
-    private Double longitude;
-    private Long countryId;
+    private Continent continent;
 }
 

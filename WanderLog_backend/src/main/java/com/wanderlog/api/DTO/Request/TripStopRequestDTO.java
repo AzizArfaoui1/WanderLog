@@ -1,4 +1,4 @@
-package com.wanderlog.api.DTO;
+package com.wanderlog.api.DTO.Request;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -9,11 +9,11 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class PlaceTranslationDto {
-    private Long id;
-    private String locale;
-    private String name;
-    private String description;
+public class TripStopRequestDTO {
+    private int dayIndex;
+    private int position;
+    private int plannedMinutes;
     private Long placeId;
+    private Long tripId;
 }
 

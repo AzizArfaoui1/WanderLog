@@ -1,4 +1,4 @@
-package com.wanderlog.api.DTO;
+package com.wanderlog.api.DTO.Response;
 
 import lombok.*;
 

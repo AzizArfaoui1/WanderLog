@@ -1,7 +1,8 @@
 package com.wanderlog.api.Mappers;
 
 import com.wanderlog.api.Domain.TripMember;
-import com.wanderlog.api.DTO.TripMemberDto;
+import com.wanderlog.api.DTO.Request.TripMemberRequestDTO;
+import com.wanderlog.api.DTO.Response.TripMemberResponseDTO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -9,10 +10,10 @@ import org.mapstruct.Mapping;
 public interface TripMemberMapper {
     @Mapping(target = "tripId", source = "trip.id")
     @Mapping(target = "userId", source = "user.id")
-    TripMemberDto toDto(TripMember tripmember);
+    TripMemberResponseDTO toDto(TripMember tripmember);
 
     @Mapping(target = "trip", ignore = true)
     @Mapping(target = "user", ignore = true)
-    TripMember toEntity(TripMemberDto dto);
+    TripMember toEntity(TripMemberRequestDTO dto);
 }
 

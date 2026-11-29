@@ -1,4 +1,4 @@
-package com.wanderlog.api.DTO;
+package com.wanderlog.api.DTO.Response;
 
 import com.wanderlog.api.Enums.ModerationStatus;
 import com.wanderlog.api.Enums.PlaceCategory;
@@ -11,7 +11,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class PlaceDto {
+public class PlaceResponseDTO {
     private Long id;
     private String name;
     private Double latitude;
