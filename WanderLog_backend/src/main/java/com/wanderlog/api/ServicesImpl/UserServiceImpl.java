@@ -1,6 +1,9 @@
 package com.wanderlog.api.ServicesImpl;
 
 import com.wanderlog.api.Domain.User;
+import com.wanderlog.api.DTO.Request.UserRequestDTO;
+import com.wanderlog.api.DTO.Response.UserResponseDTO;
+import com.wanderlog.api.Mappers.UserMapper;
 import com.wanderlog.api.Repositories.UserRepository;
 import com.wanderlog.api.Services.UserService;
 import lombok.AllArgsConstructor;
@@ -13,20 +16,22 @@ import java.util.List;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final UserMapper userMapper;
 
     @Override
-    public List<User> retrieveAllUsers() {
-        return userRepository.findAll();
+    public List<UserResponseDTO> retrieveAllUsers() {
+        return userRepository.findAll().stream().map(userMapper::toDto).toList();
     }
 
     @Override
-    public User retrieveUser(Long userId) {
-        return userRepository.findById(userId).orElse(null);
+    public UserResponseDTO retrieveUser(Long userId) {
+        return userRepository.findById(userId).map(userMapper::toDto).orElse(null);
     }
 
     @Override
-    public User addUser(User user) {
-        return userRepository.save(user);
+    public UserResponseDTO addUser(UserRequestDTO userRequest) {
+        User user = userMapper.toEntity(userRequest);
+        return userMapper.toDto(userRepository.save(user));
     }
 
     @Override
@@ -35,7 +40,9 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User modifyUser(User user) {
-        return userRepository.save(user);
+    public UserResponseDTO modifyUser(Long userId, UserRequestDTO userRequest) {
+        User user = userMapper.toEntity(userRequest);
+        user.setId(userId);
+        return userMapper.toDto(userRepository.save(user));
     }
 }

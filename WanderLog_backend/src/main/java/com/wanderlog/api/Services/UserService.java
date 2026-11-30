@@ -1,14 +1,15 @@
 package com.wanderlog.api.Services;
 
 
-import com.wanderlog.api.Domain.User;
+import com.wanderlog.api.DTO.Request.UserRequestDTO;
+import com.wanderlog.api.DTO.Response.UserResponseDTO;
 
 import java.util.List;
 
 public interface UserService {
-    List<User> retrieveAllUsers();
-    User retrieveUser(Long userId);
-    User addUser(User user);
+    List<UserResponseDTO> retrieveAllUsers();
+    UserResponseDTO retrieveUser(Long userId);
+    UserResponseDTO addUser(UserRequestDTO user);
     void removeUser(Long userId);
-    User modifyUser(User user);
+    UserResponseDTO modifyUser(Long userId, UserRequestDTO user);
 }

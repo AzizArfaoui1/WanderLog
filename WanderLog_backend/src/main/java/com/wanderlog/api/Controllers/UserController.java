@@ -1,10 +1,10 @@
 package com.wanderlog.api.Controllers;
 
-import com.wanderlog.api.Domain.User;
-import com.wanderlog.api.ServicesImpl.UserServiceImpl;
+import com.wanderlog.api.DTO.Request.UserRequestDTO;
+import com.wanderlog.api.DTO.Response.UserResponseDTO;
+import com.wanderlog.api.Services.UserService;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import tools.jackson.databind.deser.jdk.RadixDeserializerFactory;
 
 import java.util.List;
 
@@ -14,28 +14,27 @@ import java.util.List;
 @RequestMapping("/users")
 public class UserController {
 
-    private UserServiceImpl userService;
+    private UserService userService;
     @PostMapping("/add")
-    public User addUser(@RequestBody User user){
+    public UserResponseDTO addUser(@RequestBody UserRequestDTO user){
         return userService.addUser(user);
     }
 
     @GetMapping("/{id}")
-    public User retrieveUser(@PathVariable("id") Long userId){
+    public UserResponseDTO retrieveUser(@PathVariable("id") Long userId){
         return userService.retrieveUser(userId);
     }
 
     @GetMapping()
-    public List<User> getUsers(){
+    public List<UserResponseDTO> getUsers(){
         return userService.retrieveAllUsers();
     }
 
     @PutMapping("/{id}")
-    public User updateUser(
+    public UserResponseDTO updateUser(
             @PathVariable Long id,
-            @RequestBody User user) {
-        user.setId(id);
-        return userService.modifyUser(user);
+            @RequestBody UserRequestDTO user) {
+        return userService.modifyUser(id, user);
     }
 
 }
