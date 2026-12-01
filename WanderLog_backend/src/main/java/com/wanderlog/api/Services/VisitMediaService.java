@@ -1,12 +1,13 @@
 package com.wanderlog.api.Services;
 
-import com.wanderlog.api.Domain.VisitMedia;
+import com.wanderlog.api.DTO.Request.VisitMediaRequestDTO;
+import com.wanderlog.api.DTO.Response.VisitMediaResponseDTO;
 import java.util.List;
 
 public interface VisitMediaService {
-    List<VisitMedia> retrieveAllVisitMedias();
-    VisitMedia retrieveVisitMedia(Long id);
-    VisitMedia addVisitMedia(VisitMedia visitMedia);
+    List<VisitMediaResponseDTO> retrieveAllVisitMedias();
+    VisitMediaResponseDTO retrieveVisitMedia(Long id);
+    VisitMediaResponseDTO addVisitMedia(VisitMediaRequestDTO visitMedia);
     void removeVisitMedia(Long id);
-    VisitMedia modifyVisitMedia(VisitMedia visitMedia);
+    VisitMediaResponseDTO modifyVisitMedia(Long id, VisitMediaRequestDTO visitMedia);
 }

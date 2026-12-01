@@ -1,12 +1,13 @@
 package com.wanderlog.api.Services;
 
-import com.wanderlog.api.Domain.Visit;
+import com.wanderlog.api.DTO.Request.VisitRequestDTO;
+import com.wanderlog.api.DTO.Response.VisitResponseDTO;
 import java.util.List;
 
 public interface VisitService {
-    List<Visit> retrieveAllVisits();
-    Visit retrieveVisit(Long id);
-    Visit addVisit(Visit visit);
+    List<VisitResponseDTO> retrieveAllVisits();
+    VisitResponseDTO retrieveVisit(Long id);
+    VisitResponseDTO addVisit(VisitRequestDTO visit);
     void removeVisit(Long id);
-    Visit modifyVisit(Visit visit);
+    VisitResponseDTO modifyVisit(Long id, VisitRequestDTO visit);
 }

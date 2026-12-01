@@ -1,12 +1,13 @@
 package com.wanderlog.api.Services;
 
-import com.wanderlog.api.Domain.Place;
+import com.wanderlog.api.DTO.Request.PlaceRequestDTO;
+import com.wanderlog.api.DTO.Response.PlaceResponseDTO;
 import java.util.List;
 
 public interface PlaceService {
-    List<Place> retrieveAllPlaces();
-    Place retrievePlace(Long id);
-    Place addPlace(Place place);
+    List<PlaceResponseDTO> retrieveAllPlaces();
+    PlaceResponseDTO retrievePlace(Long id);
+    PlaceResponseDTO addPlace(PlaceRequestDTO place);
     void removePlace(Long id);
-    Place modifyPlace(Place place);
+    PlaceResponseDTO modifyPlace(Long id, PlaceRequestDTO place);
 }

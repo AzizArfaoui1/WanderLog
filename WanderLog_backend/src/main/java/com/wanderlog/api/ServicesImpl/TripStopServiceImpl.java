@@ -1,73 +1,16 @@
 package com.wanderlog.api.ServicesImpl;
-
-import com.wanderlog.api.Domain.Place;
-import com.wanderlog.api.Domain.Trip;
-import com.wanderlog.api.Domain.TripStop;
-import com.wanderlog.api.Repositories.PlaceRepository;
-import com.wanderlog.api.Repositories.TripRepository;
-import com.wanderlog.api.Repositories.TripStopRepository;
-import com.wanderlog.api.Services.TripStopService;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import java.util.List;
-
-@Service
-@Transactional
-public class TripStopServiceImpl implements TripStopService {
-    private final TripStopRepository tripStopRepository;
-    private final TripRepository tripRepository;
-    private final PlaceRepository placeRepository;
-
-    public TripStopServiceImpl(TripStopRepository tripStopRepository,
-                               TripRepository tripRepository,
-                               PlaceRepository placeRepository) {
-        this.tripStopRepository = tripStopRepository;
-        this.tripRepository = tripRepository;
-        this.placeRepository = placeRepository;
-    }
-
-    @Override public List<TripStop> retrieveAllTripStops() { return tripStopRepository.findAll(); }
-    @Override public TripStop retrieveTripStop(Long id) { return tripStopRepository.findById(id).orElse(null); }
-    @Override public TripStop addTripStop(TripStop tripStop) { return tripStopRepository.save(tripStop); }
-    @Override public void removeTripStop(Long id) { tripStopRepository.deleteById(id); }
-    @Override public TripStop modifyTripStop(TripStop tripStop) { return tripStopRepository.save(tripStop); }
-
-    @Override
-    public TripStop affecterTripStopAUnTrip(Long idTripStop, Long idTrip) {
-        TripStop stop = trouverTripStop(idTripStop);
-        Trip trip = tripRepository.findById(idTrip)
-                .orElseThrow(() -> new RuntimeException("Voyage introuvable : " + idTrip));
-        // TripStop est propriétaire de la relation et porte trip_id.
-        stop.setTrip(trip);
-        return tripStopRepository.save(stop);
-    }
-
-    @Override
-    public TripStop affecterPlaceAUnTripStop(Long idTripStop, Long idPlace) {
-        TripStop stop = trouverTripStop(idTripStop);
-        Place place = placeRepository.findById(idPlace)
-                .orElseThrow(() -> new RuntimeException("Lieu introuvable : " + idPlace));
-        // La clé étrangère place_id se trouve dans trip_stop.
-        stop.setPlace(place);
-        return tripStopRepository.save(stop);
-    }
-
-    @Override
-    public TripStop desaffecterTripStopDuTrip(Long idTripStop) {
-        TripStop stop = trouverTripStop(idTripStop);
-        stop.setTrip(null);
-        return tripStopRepository.save(stop);
-    }
-
-    @Override
-    public TripStop desaffecterPlaceDuTripStop(Long idTripStop) {
-        TripStop stop = trouverTripStop(idTripStop);
-        stop.setPlace(null);
-        return tripStopRepository.save(stop);
-    }
-
-    private TripStop trouverTripStop(Long id) {
-        return tripStopRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Étape introuvable : " + id));
-    }
+import com.wanderlog.api.Domain.*; import com.wanderlog.api.DTO.Request.TripStopRequestDTO; import com.wanderlog.api.DTO.Response.TripStopResponseDTO; import com.wanderlog.api.Mappers.TripStopMapper; import com.wanderlog.api.Repositories.*; import com.wanderlog.api.Services.TripStopService; import lombok.AllArgsConstructor; import org.springframework.stereotype.Service; import org.springframework.transaction.annotation.Transactional; import java.util.List;
+@Service @Transactional @AllArgsConstructor public class TripStopServiceImpl implements TripStopService {
+ private final TripStopRepository repo; private final TripRepository tripRepository; private final PlaceRepository placeRepository; private final TripStopMapper mapper;
+ public List<TripStopResponseDTO> retrieveAllTripStops(){return repo.findAll().stream().map(mapper::toDto).toList();}
+ public TripStopResponseDTO retrieveTripStop(Long id){return repo.findById(id).map(mapper::toDto).orElse(null);}
+ public TripStopResponseDTO addTripStop(TripStopRequestDTO r){return mapper.toDto(repo.save(mapAndResolveAssociations(r)));}
+ public void removeTripStop(Long id){repo.deleteById(id);}
+ public TripStopResponseDTO modifyTripStop(Long id,TripStopRequestDTO r){TripStop e=mapAndResolveAssociations(r);e.setId(id);return mapper.toDto(repo.save(e));}
+ public TripStopResponseDTO affecterTripStopAUnTrip(Long idTripStop,Long idTrip){TripStop e=find(idTripStop);e.setTrip(tripRepository.findById(idTrip).orElseThrow(()->new RuntimeException("Voyage introuvable")));return mapper.toDto(repo.save(e));}
+ public TripStopResponseDTO affecterPlaceAUnTripStop(Long idTripStop,Long idPlace){TripStop e=find(idTripStop);e.setPlace(placeRepository.findById(idPlace).orElseThrow(()->new RuntimeException("Lieu introuvable")));return mapper.toDto(repo.save(e));}
+ public TripStopResponseDTO desaffecterTripStopDuTrip(Long id){TripStop e=find(id);e.setTrip(null);return mapper.toDto(repo.save(e));}
+ public TripStopResponseDTO desaffecterPlaceDuTripStop(Long id){TripStop e=find(id);e.setPlace(null);return mapper.toDto(repo.save(e));}
+ private TripStop mapAndResolveAssociations(TripStopRequestDTO r){TripStop e=mapper.toEntity(r);if(r.getTripId()!=null)e.setTrip(tripRepository.findById(r.getTripId()).orElseThrow(()->new RuntimeException("Voyage introuvable")));if(r.getPlaceId()!=null)e.setPlace(placeRepository.findById(r.getPlaceId()).orElseThrow(()->new RuntimeException("Lieu introuvable")));return e;}
+ private TripStop find(Long id){return repo.findById(id).orElseThrow(()->new RuntimeException("Étape introuvable"));}
 }

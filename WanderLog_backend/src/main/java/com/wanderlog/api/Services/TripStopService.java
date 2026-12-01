@@ -1,16 +1,17 @@
 package com.wanderlog.api.Services;
 
-import com.wanderlog.api.Domain.TripStop;
+import com.wanderlog.api.DTO.Request.TripStopRequestDTO;
+import com.wanderlog.api.DTO.Response.TripStopResponseDTO;
 import java.util.List;
 
 public interface TripStopService {
-    List<TripStop> retrieveAllTripStops();
-    TripStop retrieveTripStop(Long id);
-    TripStop addTripStop(TripStop tripStop);
+    List<TripStopResponseDTO> retrieveAllTripStops();
+    TripStopResponseDTO retrieveTripStop(Long id);
+    TripStopResponseDTO addTripStop(TripStopRequestDTO tripStop);
     void removeTripStop(Long id);
-    TripStop modifyTripStop(TripStop tripStop);
-    TripStop affecterTripStopAUnTrip(Long idTripStop, Long idTrip);
-    TripStop affecterPlaceAUnTripStop(Long idTripStop, Long idPlace);
-    TripStop desaffecterTripStopDuTrip(Long idTripStop);
-    TripStop desaffecterPlaceDuTripStop(Long idTripStop);
+    TripStopResponseDTO modifyTripStop(Long id, TripStopRequestDTO tripStop);
+    TripStopResponseDTO affecterTripStopAUnTrip(Long idTripStop, Long idTrip);
+    TripStopResponseDTO affecterPlaceAUnTripStop(Long idTripStop, Long idPlace);
+    TripStopResponseDTO desaffecterTripStopDuTrip(Long idTripStop);
+    TripStopResponseDTO desaffecterPlaceDuTripStop(Long idTripStop);
 }

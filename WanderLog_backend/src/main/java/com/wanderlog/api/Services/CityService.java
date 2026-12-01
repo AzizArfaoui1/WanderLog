@@ -1,12 +1,13 @@
 package com.wanderlog.api.Services;
 
-import com.wanderlog.api.Domain.City;
+import com.wanderlog.api.DTO.Request.CityRequestDTO;
+import com.wanderlog.api.DTO.Response.CityResponseDTO;
 import java.util.List;
 
 public interface CityService {
-    List<City> retrieveAllCities();
-    City retrieveCity(Long id);
-    City addCity(City city);
+    List<CityResponseDTO> retrieveAllCities();
+    CityResponseDTO retrieveCity(Long id);
+    CityResponseDTO addCity(CityRequestDTO city);
     void removeCity(Long id);
-    City modifyCity(City city);
+    CityResponseDTO modifyCity(Long id, CityRequestDTO city);
 }
