@@ -1,0 +1,7 @@
+@"
+cosign.key
+.idea/
+.vscode/
+.env
+*.log
+"@ | Set-Content .gitignore -Encoding ascii
