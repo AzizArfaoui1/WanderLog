@@ -1,0 +1,16 @@
+deploy_ansible:
+  stage: deploy
+  image: alpine:3.20
+  needs: ["trivy_backend", "trivy_frontend", "sign_images"]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  before_script:
+    - apk add --no-cache ansible openssh-client
+    - ansible-galaxy collection install community.docker
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - cp "$SSH_PRIVATE_KEY" ~/.ssh/id_ed25519
+    - chmod 600 ~/.ssh/id_ed25519
+    - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+  script:
+    - cd ansible
+    - ansible-playbook -i inventory.ini deploy.yml -e image_tag="$IMAGE_TAG"
