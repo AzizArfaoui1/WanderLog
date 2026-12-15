@@ -1,9 +1,159 @@
+# =====================================================================
+#  Pipeline DevSecOps : Wanderlog
+#  A renommer en  .gitlab-ci.yml  et a placer a la RACINE du depot.
+# =====================================================================
+
+stages: [validate, test, quality, package, security, deploy]
+
+variables:
+  # --- images (le chemin vient automatiquement du projet GitLab) -----
+  IMAGE_BACKEND: "$CI_REGISTRY_IMAGE/backend"
+  IMAGE_FRONTEND: "$CI_REGISTRY_IMAGE/frontend"
+  IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
+
+  # --- a ADAPTER ------------------------------------------------------
+  SONAR_PROJECT_KEY: "Wanderlog"    # doit etre identique a la cle du projet dans SonarQube
+  TRIVY_EXIT_CODE: "1"              # 1 = bloque le pipeline ; 0 = informatif (pendant le tri des CVE)
+  ENABLE_DEPLOY: "false"            # passer a "true" quand la phase 8 (Ansible + VM3) est prete
+
+  # --- technique ------------------------------------------------------
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  DOCKER_TLS_CERTDIR: ""
+
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+
+default:
+  tags: [docker]
+
+# ---------------------------------------------------------------- validate
+gitleaks:
+  stage: validate
+  image:
+    name: zricethezav/gitleaks:latest
+    entrypoint: [""]
+  variables:
+    GIT_DEPTH: "0"                  # historique complet pour detecter les secrets anciens
+  script:
+    - gitleaks detect --source . --redact --exit-code 1
+
+# -------------------------------------------------------------------- test
+backend_tests:
+  stage: test
+  image: maven:3.9-eclipse-temurin-21     # doit correspondre a <java.version> du pom.xml
+  script:
+    - cd backend
+    - mvn -B clean verify
+  artifacts:
+    when: always
+    paths:
+      - backend/target/*.jar              # utilise par le Dockerfile du backend
+      - backend/target/classes/           # utilise par SonarQube
+      - backend/target/site/jacoco/       # couverture de tests
+    reports:
+      junit: backend/target/surefire-reports/TEST-*.xml
+    expire_in: 7 days
+  cache:
+    key: maven
+    paths:
+      - .m2/repository/
+
+# ----------------------------------------------------------------- quality
+sonarqube:
+  stage: quality
+  image: maven:3.9-eclipse-temurin-21
+  needs: ["backend_tests"]
+  script:
+    - cd backend
+    - >
+      mvn -B sonar:sonar
+      -Dsonar.projectKey="$SONAR_PROJECT_KEY"
+      -Dsonar.host.url="$SONAR_HOST_URL"
+      -Dsonar.token="$SONAR_TOKEN"
+      -Dsonar.qualitygate.wait=true
+
+# ----------------------------------------------------------------- package
+.dind:
+  image: docker:27
+  services:
+    - name: docker:27-dind
+      command: ["--tls=false", "--insecure-registry=192.168.53.129:5050"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+  before_script:
+    - until docker info > /dev/null 2>&1; do sleep 2; done
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+
+build_backend:
+  extends: .dind
+  stage: package
+  script:
+    - docker build -t "$IMAGE_BACKEND:$IMAGE_TAG" backend
+    - docker push "$IMAGE_BACKEND:$IMAGE_TAG"
+
+build_frontend:
+  extends: .dind
+  stage: package
+  dependencies: []
+  script:
+    - docker build -t "$IMAGE_FRONTEND:$IMAGE_TAG" frontend
+    - docker push "$IMAGE_FRONTEND:$IMAGE_TAG"
+
+# ---------------------------------------------------------------- security
+.trivy:
+  stage: security
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  variables:
+    TRIVY_USERNAME: "$CI_REGISTRY_USER"
+    TRIVY_PASSWORD: "$CI_REGISTRY_PASSWORD"
+    TRIVY_NON_SSL: "true"           # registre en HTTP : a retirer quand HTTPS sera actif
+    TRIVY_INSECURE: "true"
+
+trivy_backend:
+  extends: .trivy
+  needs: ["build_backend"]
+  script:
+    - trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code "$TRIVY_EXIT_CODE" "$IMAGE_BACKEND:$IMAGE_TAG"
+
+trivy_frontend:
+  extends: .trivy
+  needs: ["build_frontend"]
+  script:
+    - trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code "$TRIVY_EXIT_CODE" "$IMAGE_FRONTEND:$IMAGE_TAG"
+
+sign_images:
+  stage: security
+  image: alpine:3.20
+  needs: ["trivy_backend", "trivy_frontend"]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  before_script:
+    - apk add --no-cache curl
+    - curl -fsSL -o /usr/local/bin/cosign https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64
+    - chmod +x /usr/local/bin/cosign
+    - mkdir -p ~/.docker
+    - AUTH=$(printf '%s:%s' "$CI_REGISTRY_USER" "$CI_REGISTRY_PASSWORD" | base64 -w0)
+    - printf '{"auths":{"%s":{"auth":"%s"}}}' "$CI_REGISTRY" "$AUTH" > ~/.docker/config.json
+  script:
+    - |
+      for img in "$IMAGE_BACKEND:$IMAGE_TAG" "$IMAGE_FRONTEND:$IMAGE_TAG"; do
+        cosign sign --yes --key "$COSIGN_KEY" --tlog-upload=false --allow-insecure-registry "$img"
+        cosign verify --key cosign.pub --insecure-ignore-tlog=true --allow-insecure-registry "$img"
+      done
+
+# ------------------------------------------------------------------ deploy
 deploy_ansible:
   stage: deploy
   image: alpine:3.20
   needs: ["trivy_backend", "trivy_frontend", "sign_images"]
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "main" && $ENABLE_DEPLOY == "true"'
   before_script:
     - apk add --no-cache ansible openssh-client
     - ansible-galaxy collection install community.docker
