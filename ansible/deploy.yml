@@ -1,0 +1,61 @@
+---
+- name: Deploy Wanderlog
+  hosts: prod
+  become: false
+  vars:
+    app_dir: /opt/wanderlog
+    # Remplace cette valeur par l'adresse réelle de ton GitLab Container Registry.
+    registry_url: "192.168.53.129:5050"
+
+  tasks:
+    - name: Ensure application directory exists
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copy Docker Compose file to target
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../docker-compose.yml"
+        dest: "{{ app_dir }}/docker-compose.yml"
+        mode: "0644"
+
+    - name: Write image tag to target environment file
+      ansible.builtin.copy:
+        content: "IMAGE_TAG={{ image_tag }}\n"
+        dest: "{{ app_dir }}/.env"
+        mode: "0640"
+
+    - name: Log in to GitLab Container Registry
+      ansible.builtin.command:
+        argv:
+          - docker
+          - login
+          - "{{ registry_url }}"
+          - --username
+          - "{{ lookup('env', 'DEPLOY_REGISTRY_USER') }}"
+          - --password-stdin
+        stdin: "{{ lookup('env', 'DEPLOY_REGISTRY_TOKEN') }}"
+      no_log: true
+      changed_when: false
+
+    - name: Pull images and start application
+      community.docker.docker_compose_v2:
+        project_src: "{{ app_dir }}"
+        pull: always
+        state: present
+
+    - name: Check running containers
+      ansible.builtin.command:
+        argv:
+          - docker
+          - compose
+          - ps
+      args:
+        chdir: "{{ app_dir }}"
+      register: compose_status
+      changed_when: false
+
+    - name: Display container status
+      ansible.builtin.debug:
+        var: compose_status.stdout_lines

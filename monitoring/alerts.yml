@@ -1,0 +1,14 @@
+groups:
+  - name: wanderlog
+    rules:
+      - alert: BackendDown
+        expr: up{job="backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+
+      - alert: Pic401403
+        expr: sum(rate(http_server_requests_seconds_count{status=~"401|403"}[5m])) > 1
+        for: 2m
+        labels:
+          severity: warning
