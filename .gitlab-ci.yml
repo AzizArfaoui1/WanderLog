@@ -47,13 +47,14 @@ backend_tests:
   image: maven:3.9-eclipse-temurin-21     # doit correspondre a <java.version> du pom.xml
   services:
     - name: mysql:8.4
-      alias: mysql
+      alias: db
   variables:
     MYSQL_DATABASE: WanderLog_db
     MYSQL_ROOT_PASSWORD: ci-only-password
-    DB_URL: "jdbc:mysql://mysql:3306/WanderLog_db?allowPublicKeyRetrieval=true&useSSL=false"
-    DB_USERNAME: root
-    DB_PASSWORD: ci-only-password
+    SPRING_DATASOURCE_URL: "jdbc:mysql://db:3306/WanderLog_db?allowPublicKeyRetrieval=true&useSSL=false"
+    SPRING_DATASOURCE_USERNAME: root
+    SPRING_DATASOURCE_PASSWORD: ci-only-password
+    SPRING_JPA_HIBERNATE_DDL_AUTO: update
   script:
     - cd backend
     - mvn -B clean verify
@@ -70,7 +71,6 @@ backend_tests:
     key: maven
     paths:
       - .m2/repository/
-
 # ----------------------------------------------------------------- quality
 sonarqube:
   stage: quality
