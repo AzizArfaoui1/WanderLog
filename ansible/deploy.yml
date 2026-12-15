@@ -1,10 +1,9 @@
----
+
 - name: Deploy Wanderlog
   hosts: prod
   become: false
   vars:
     app_dir: /opt/wanderlog
-    # Remplace cette valeur par l'adresse réelle de ton GitLab Container Registry.
     registry_url: "192.168.53.129:5050"
 
   tasks:
@@ -20,11 +19,14 @@
         dest: "{{ app_dir }}/docker-compose.yml"
         mode: "0644"
 
-    - name: Write image tag to target environment file
+    - name: Enregistrer la version et le mot de passe de la base
       ansible.builtin.copy:
-        content: "IMAGE_TAG={{ image_tag }}\n"
+        content: |
+          IMAGE_TAG={{ image_tag }}
+          DB_PASSWORD={{ lookup('env', 'DB_PASSWORD') }}
         dest: "{{ app_dir }}/.env"
-        mode: "0640"
+        mode: "0600"
+      no_log: true
 
     - name: Log in to GitLab Container Registry
       ansible.builtin.command:
