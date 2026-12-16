@@ -113,29 +113,27 @@ build_frontend:
     - docker push "$IMAGE_FRONTEND:$IMAGE_TAG"
 
 # ---------------------------------------------------------------- security
-.trivy:
-  stage: security
-  image:
-    name: aquasec/trivy:latest
-    entrypoint: [""]
-  variables:
-    TRIVY_USERNAME: "$CI_REGISTRY_USER"
-    TRIVY_PASSWORD: "$CI_REGISTRY_PASSWORD"
-    TRIVY_NON_SSL: "true"           # registre en HTTP : a retirer quand HTTPS sera actif
-    TRIVY_INSECURE: "true"
-
 trivy_backend:
-  extends: .trivy
+  extends: .dind
+  stage: security
   needs: ["build_backend"]
   script:
-    - trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code "$TRIVY_EXIT_CODE" "$IMAGE_BACKEND:$IMAGE_TAG"
+    - apk add --no-cache curl
+    - curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+    - docker pull "$IMAGE_BACKEND:$IMAGE_TAG"
+    - docker save "$IMAGE_BACKEND:$IMAGE_TAG" -o image.tar
+    - trivy image --input image.tar --severity HIGH,CRITICAL --ignore-unfixed --exit-code "$TRIVY_EXIT_CODE"
 
 trivy_frontend:
-  extends: .trivy
+  extends: .dind
+  stage: security
   needs: ["build_frontend"]
   script:
-    - trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code "$TRIVY_EXIT_CODE" "$IMAGE_FRONTEND:$IMAGE_TAG"
-
+    - apk add --no-cache curl
+    - curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+    - docker pull "$IMAGE_FRONTEND:$IMAGE_TAG"
+    - docker save "$IMAGE_FRONTEND:$IMAGE_TAG" -o image.tar
+    - trivy image --input image.tar --severity HIGH,CRITICAL --ignore-unfixed --exit-code "$TRIVY_EXIT_CODE"
 sign_images:
   stage: security
   image: alpine:3.20
