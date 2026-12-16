@@ -112,7 +112,7 @@ build_frontend:
     - docker build -t "$IMAGE_FRONTEND:$IMAGE_TAG" frontend
     - docker push "$IMAGE_FRONTEND:$IMAGE_TAG"
 
-# ---------------------------------------------------------------- security
+# --------------------------------------------------------------- security
 trivy_backend:
   extends: .dind
   stage: security
