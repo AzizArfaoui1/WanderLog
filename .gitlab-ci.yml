@@ -122,7 +122,7 @@ trivy_backend:
     - curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
     - docker pull "$IMAGE_BACKEND:$IMAGE_TAG"
     - docker save "$IMAGE_BACKEND:$IMAGE_TAG" -o image.tar
-    - trivy image --input image.tar --severity HIGH,CRITICAL --ignore-unfixed --exit-code "$TRIVY_EXIT_CODE"
+    - trivy image --timeout 15m --input image.tar --severity HIGH,CRITICAL --exit-code "$TRIVY_EXIT_CODE"
 
 trivy_frontend:
   extends: .dind
