@@ -71,7 +71,7 @@ backend_tests:
     key: maven
     paths:
       - .m2/repository/
-# ----------------------------------------------------------------- quality
+# ---------------------------------------------------------------- quality
 sonarqube:
   stage: quality
   image: maven:3.9-eclipse-temurin-21
