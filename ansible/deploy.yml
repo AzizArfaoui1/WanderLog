@@ -19,6 +19,12 @@
         dest: "{{ app_dir }}/docker-compose.yml"
         mode: "0644"
 
+    - name: Copy monitoring configuration to VM3
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../monitoring/"
+        dest: "{{ app_dir }}/monitoring/"
+        mode: "0644"
+
     - name: Enregistrer la version et le mot de passe de la base
       ansible.builtin.copy:
         content: |
@@ -47,7 +53,13 @@
         pull: always
         state: present
 
-    - name: Check running containers
+    - name: Start Prometheus, Grafana and Node Exporter
+      community.docker.docker_compose_v2:
+        project_src: "{{ app_dir }}/monitoring"
+        pull: always
+        state: present
+
+    - name: Check application containers
       ansible.builtin.command:
         argv:
           - docker
@@ -58,6 +70,21 @@
       register: compose_status
       changed_when: false
 
-    - name: Display container status
+    - name: Display application container status
       ansible.builtin.debug:
         var: compose_status.stdout_lines
+
+    - name: Check monitoring containers
+      ansible.builtin.command:
+        argv:
+          - docker
+          - compose
+          - ps
+      args:
+        chdir: "{{ app_dir }}/monitoring"
+      register: monitoring_status
+      changed_when: false
+
+    - name: Display monitoring container status
+      ansible.builtin.debug:
+        var: monitoring_status.stdout_lines

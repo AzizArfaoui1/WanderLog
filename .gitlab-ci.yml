@@ -13,8 +13,8 @@ variables:
 
   # --- a ADAPTER ------------------------------------------------------
   SONAR_PROJECT_KEY: "Wanderlog"    # doit etre identique a la cle du projet dans SonarQube
-  TRIVY_EXIT_CODE: "1"              # 1 = bloque le pipeline ; 0 = informatif (pendant le tri des CVE)
-  ENABLE_DEPLOY: "false"            # passer a "true" quand la phase 8 (Ansible + VM3) est prete
+  TRIVY_EXIT_CODE: "1"              
+  ENABLE_DEPLOY: "true"            
 
   # --- technique ------------------------------------------------------
   MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
