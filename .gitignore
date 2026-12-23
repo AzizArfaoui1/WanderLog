@@ -5,3 +5,7 @@ cosign.key
 .env
 *.log
 "@ | Set-Content .gitignore -Encoding ascii
+*.pem
+*.key
+id_rsa
+id_ed25519
