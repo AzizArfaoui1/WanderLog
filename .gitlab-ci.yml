@@ -165,6 +165,13 @@ sign_images:
         cosign verify --key cosign.pub --insecure-ignore-tlog=true --allow-insecure-registry "$img"
       done
 
+trivy_fs:
+  stage: security
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  script:
+    - trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 .
 # ------------------------------------------------------------------ deploy
 deploy_ansible:
   stage: deploy
