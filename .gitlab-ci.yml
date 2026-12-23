@@ -41,6 +41,17 @@ gitleaks:
   script:
     - gitleaks detect --source . --redact --exit-code 1
 
+hadolint:
+  stage: validate
+  image: hadolint/hadolint:latest-debian
+  script:
+    - hadolint backend/Dockerfile frontend/Dockerfile
+
+semgrep:
+  stage: validate
+  image: semgrep/semgrep:latest
+  script:
+    - semgrep scan --config p/owasp-top-ten --error backend/src frontend/src
 # -------------------------------------------------------------------- test
 backend_tests:
   stage: test
