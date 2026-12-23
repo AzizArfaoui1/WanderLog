@@ -87,6 +87,11 @@ sonarqube:
   stage: quality
   image: maven:3.9-eclipse-temurin-21
   needs: ["backend_tests"]
+  cache:
+    key: maven
+    paths:
+      - .m2/repository/
+    policy: pull-push
   script:
     - cd backend
     - >
