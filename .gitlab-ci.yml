@@ -170,13 +170,24 @@ sign_images:
         cosign verify --key cosign.pub --insecure-ignore-tlog=true --allow-insecure-registry "$img"
       done
 
+
 trivy_fs:
   stage: security
   image:
     name: aquasec/trivy:latest
     entrypoint: [""]
+  cache:
+    key: maven
+    paths:
+      - .m2/repository/
+    policy: pull
   script:
-    - trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 .
+    # Préparer le cache Maven pour Trivy
+    - mkdir -p "$HOME/.m2"
+    - cp -a .m2/repository "$HOME/.m2/"
+
+    # Scanner en utilisant uniquement le cache Maven local
+    - trivy fs --offline-scan --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 .
 
 sbom_backend:
   extends: .dind
