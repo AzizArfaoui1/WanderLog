@@ -3,7 +3,7 @@
 #  A renommer en  .gitlab-ci.yml  et a placer a la RACINE du depot.
 # =====================================================================
 
-stages: [validate, test, quality, package, security, deploy]
+stages: [validate, test, quality, package, security, deploy, dast]
 
 variables:
   # --- images (le chemin vient automatiquement du projet GitLab) -----
@@ -177,6 +177,22 @@ trivy_fs:
     entrypoint: [""]
   script:
     - trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 .
+
+sbom_backend:
+  extends: .dind
+  stage: security
+  needs: ["build_backend"]
+  script:
+    - apk add --no-cache curl
+    - curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+    - docker pull "$IMAGE_BACKEND:$IMAGE_TAG"
+    - docker save "$IMAGE_BACKEND:$IMAGE_TAG" -o image.tar
+    - trivy image --format cyclonedx --output sbom-backend.cdx.json --input image.tar
+  artifacts:
+    when: always
+    paths:
+      - sbom-backend.cdx.json
+    expire_in: 30 days
 # ------------------------------------------------------------------ deploy
 deploy_ansible:
   stage: deploy
@@ -196,18 +212,19 @@ deploy_ansible:
     - ansible-playbook -i inventory.ini deploy.yml -e image_tag="$IMAGE_TAG"
 
 
-sbom_backend:
-  extends: .dind
-  stage: security
-  needs: ["build_backend"]
+zap_baseline:
+  stage: dast
+  image:
+    name: ghcr.io/zaproxy/zaproxy:stable
+    entrypoint: [""]
+  needs: ["deploy_ansible"]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
   script:
-    - apk add --no-cache curl
-    - curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
-    - docker pull "$IMAGE_BACKEND:$IMAGE_TAG"
-    - docker save "$IMAGE_BACKEND:$IMAGE_TAG" -o image.tar
-    - trivy image --format cyclonedx --output sbom-backend.cdx.json --input image.tar
+    - mkdir -p /zap/wrk
+    - zap-baseline.py -t "http://$DEPLOY_HOST:8080" -r zap-report.html -I
+    - cp /zap/wrk/zap-report.html "$CI_PROJECT_DIR/"
   artifacts:
     when: always
     paths:
-      - sbom-backend.cdx.json
-    expire_in: 30 days
+      - zap-report.html
